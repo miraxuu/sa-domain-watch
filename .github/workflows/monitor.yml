@@ -1,0 +1,58 @@
+name: SA domain watch
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays, 04:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Restore previous scan state
+        id: state-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: state/state.json
+          key: sa-domain-watch-state-${{ github.run_id }}
+          restore-keys: |
+            sa-domain-watch-state-
+
+      - name: Install
+        run: pip install .
+
+      - name: Scan
+        id: scan
+        continue-on-error: true
+        run: sa-domain-watch scan --fail-on-new
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sa-domain-watch-reports-${{ github.run_id }}
+          path: reports/
+          retention-days: 30
+
+      - name: Save current scan state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state/state.json
+          key: sa-domain-watch-state-${{ github.run_id }}
+
+      - name: Fail workflow when a new candidate is detected
+        if: steps.scan.outcome == 'failure'
+        run: |
+          echo "A newly observed candidate domain was detected. Review the uploaded report artifact."
+          exit 1

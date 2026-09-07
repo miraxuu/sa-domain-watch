@@ -1,0 +1,29 @@
+# Domains ending in this suffix are treated as protected targets.
+protected_tld = "sa"
+
+# TLD swaps to check. Add/remove entries as needed, without the leading dot.
+alternate_tlds = ["se", "as"]
+
+# A registration this recent is highlighted as an additional risk signal.
+recent_registration_days = 30
+
+# Network behaviour.
+dns_timeout_seconds = 3.0
+http_timeout_seconds = 5.0
+max_workers = 10
+http_probe = true
+
+# RDAP is preferred. WHOIS is a best-effort fallback because some ccTLDs do not
+# publish RDAP. Values: "off", "dns_only", "all".
+# dns_only is the polite default: WHOIS is queried only when the candidate has DNS.
+whois_fallback_mode = "dns_only"
+whois_timeout_seconds = 8.0
+
+# First scan creates a baseline. It reports current findings but does not label
+# every pre-existing candidate as "new".
+baseline_first_run = true
+
+# Files.
+targets_file = "config/targets.csv"
+state_file = "state/state.json"
+reports_dir = "reports"

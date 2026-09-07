@@ -1,0 +1,7 @@
+dnspython<3,>=2.7
+httpx<1,>=0.28
+python-dateutil<3,>=2.9
+
+[dev]
+pytest<9,>=8.3
+ruff<1,>=0.9
