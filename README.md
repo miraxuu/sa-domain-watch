@@ -3,6 +3,21 @@
 A small defensive cybersecurity tool for monitoring **TLD-swap lookalikes** of Saudi websites that
 end in `.sa`.
 
+## Recent Improvements — December 2026
+
+### Real-time Scan Progress
+
+- Added a dynamic terminal progress bar.
+- Displays completed candidates, total candidates, and scan completion percentage.
+- Improves operational visibility during large-scale domain monitoring.
+- Suppresses continuous progress updates in non-interactive environments to maintain clean automation logs.
+
+### DNS Resolution Reliability
+
+- Separated individual DNS server timeouts from the overall query lifetime.
+- Improved DNS retry and fallback behavior when multiple resolvers are configured.
+- Validated DNS record retrieval and restored dependent HTTP enrichment during testing.
+
 Example threat pattern:
 
 - protected: `brand.sa`

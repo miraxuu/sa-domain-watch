@@ -1,4 +1,5 @@
 from __future__ import annotations
+import sys
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -109,8 +110,37 @@ def scan_targets(targets: list[Target], settings: Settings, previous_state: dict
             executor.submit(_scan_one, target, candidate, settings, now): (target, candidate)
             for target, candidate in jobs
         }
+                # Real-time scan progress tracker
+        total = len(future_map)
+        interactive = sys.stderr.isatty()
+
+        print(f"\nScanning {total} candidate domains...", 
+              file=sys.stderr, flush=True)
+
         for future in as_completed(future_map):
             results.append(future.result())
+
+            completed = len(results)
+            percentage = completed / total * 100
+
+            bar_length = 30
+            filled = int(bar_length * completed / total)
+            bar = "#" * filled + "-" * (bar_length - filled)
+
+            if interactive:
+                print(
+                    f"\rProgress: [{bar}] "
+                    f"{completed}/{total} ({percentage:.1f}%)",
+                    end="",
+                    file=sys.stderr,
+                    flush=True
+                )
+
+        if interactive and total:
+            print(file=sys.stderr)
+
+        print("Domain checks completed.", 
+              file=sys.stderr, flush=True)
 
     prior_candidates = previous_state.get("candidates", {})
     first_state = not bool(prior_candidates)
