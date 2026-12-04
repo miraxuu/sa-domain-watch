@@ -18,8 +18,8 @@ class DNSResult:
 
 def check_dns(domain: str, timeout: float) -> DNSResult:
     resolver = dns.resolver.Resolver(configure=True)
-    resolver.timeout = timeout
-    resolver.lifetime = timeout
+    resolver.timeout = min(1.5, timeout)
+    resolver.lifetime = max(6.0, timeout)
     records: dict[str, list[str]] = {}
 
     for record_type in ("A", "AAAA", "CNAME", "NS", "MX"):
@@ -28,9 +28,15 @@ def check_dns(domain: str, timeout: float) -> DNSResult:
             values = [str(r).rstrip(".") for r in answers] if answers.rrset else []
             if values:
                 records[record_type] = values
-        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.resolver.NoNameservers, dns.exception.Timeout):
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
             continue
-        except Exception:
+        except (dns.resolver.NoNameservers, dns.exception.Timeout) as exc:
+            #debugging purposes cuz dns wasnt working
+            #print(f"[DNS DEBUG] {domain} {record_type}: {exc}")
+            continue
+        except Exception as exc:
+            #debugging purposes cuz dns wasnt working
+            #print(f"[DNS DEBUG] {domain} {record_type}: {type(exc).__name__}: {exc}")
             continue
 
     return DNSResult(active=bool(records), records=records)
